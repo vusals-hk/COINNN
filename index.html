@@ -15,11 +15,41 @@
 
   <style>
     :root{--bg:#fff7e6;--accent:#f59e0b;--muted:#6b7280}
+    .grid {
+      display: flex;
+      flex-direction: row;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Oyun bölməsi */
+    .play {
+      flex: 1 1 500px;
+      min-width: 320px;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* Sağ panel (Withdraw, AdRewards və s.) */
+    .shop {
+      flex: 0 0 360px;
+      padding: 16px;
+      margin-top: 16px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
     body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#fffaf0,#ffffff);display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px}
     .card{width:100%;max-width:980px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 24px rgba(15,23,42,0.06)}
     .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
     h1{margin:0;font-size:22px}
-    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:16px}
     .play{display:flex;flex-direction:column;align-items:center;padding:18px;border-radius:12px}
     .big-btn{border:0;border-radius:999px;padding:34px 44px;font-size:44px;cursor:pointer;background:linear-gradient(180deg,#fff4d6,#fde68a);box-shadow:inset 0 -6px 18px rgba(0,0,0,0.04)}
     .stats{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
@@ -61,12 +91,6 @@
         </div>
 
         <button id="tapBtn" class="big-btn" aria-label="Tap">💵</button>
-
-        <div style="margin-top:16px;text-align:center">
-          <h4 style="margin:6px 0">🎲 Roll the Dice</h4>
-          <button id="rollDiceBtn" class="small btn-primary">Roll Dice</button>
-          <div class="muted" style="margin-top:6px">Get 0–100 coins randomly!</div>
-        </div>
 
         <div style="width:100%;margin-top:14px;display:flex;flex-direction:column;align-items:center">
           <div class="energy">
@@ -221,15 +245,17 @@
     /********** Ads (unchanged) **********/
     function showAd(){
       return new Promise(resolve=>{
-        if(window.MonetagAds && typeof MonetagAds.showInterstitial==='function'){
-          try{ MonetagAds.showInterstitial({onClosed:()=>resolve(true),onError:()=>resolve(true)}); }
-          catch(e){ resolve(true); }
-        }else{
-          const ok = confirm('Simulate ad? Click OK.');
-          setTimeout(()=>resolve(ok),1000);
+        if(window.show_10286020 && typeof show_10286020 === 'function'){
+          try {
+                show_10286020().then(() => resolve(true));
+            } catch(e) { resolve(false); }
+        } else {
+            const ok = confirm('Simulate ad? Click OK.');
+            setTimeout(()=>resolve(ok),1000);
         }
-      });
-    }
+    });
+}
+
 
     async function watchAdForReward(rewardAmount){
       const req=adRequirements[String(rewardAmount)];
@@ -242,16 +268,6 @@
       saveState(); render();
     }
 
-    /********** Dice game **********/
-    document.addEventListener('DOMContentLoaded', ()=> {
-      document.getElementById('rollDiceBtn').addEventListener('click', ()=>{
-        const diceCoins = Math.floor(Math.random()*101);
-        state.coins += diceCoins;
-        saveState();
-        render();
-        alert(`🎲 Zar nəticəsi: ${diceCoins} coin qazandınız!`);
-      });
-    });
 
     /********** UI setup **********/
     function setupUI(){
